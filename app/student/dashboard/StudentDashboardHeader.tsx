@@ -12,7 +12,7 @@ const navigation = [
 export function StudentDashboardHeader() {
   return (
     <header className="student-dash-header">
-      <TLink href="/" className="student-dash-brand" aria-label="inSkills home">
+      <TLink href="/" className="student-dash-brand">
         <span className="student-dash-mark">i</span>
         <span>inSkills</span>
       </TLink>
