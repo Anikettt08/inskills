@@ -143,36 +143,104 @@ async function StudentDashboardContent() {
     <main className="student-dashboard">
       <StudentDashboardHeader />
 
-      <section className="student-dash-welcome">
-        <div>
+      <section className="student-dash-welcome dashboard-hero">
+        <div className="dashboard-hero-copy">
           <p className="student-dash-eyebrow">YOUR LEARNING SPACE</p>
-          <h1>Welcome, {displayName}.</h1>
+          <h1>Welcome back,<br /><span>{displayName}.</span></h1>
           <p className="student-dash-email">{user.email}</p>
+          <p className="dashboard-hero-note">
+            Your progress, learning activity and campus journey — all in one place.
+          </p>
+          <a className="dashboard-hero-link" href="#profile">
+            Explore your dashboard <span aria-hidden="true">↘</span>
+          </a>
         </div>
-        <span className="student-dash-avatar">{initial}</span>
+        <div className="dashboard-hero-art" aria-hidden="true">
+          <span className="dashboard-art-orbit dashboard-art-orbit-one" />
+          <span className="dashboard-art-orbit dashboard-art-orbit-two" />
+          <span className="dashboard-art-spark dashboard-art-spark-one">✳</span>
+          <span className="dashboard-art-spark dashboard-art-spark-two">✦</span>
+          <span className="student-dash-avatar">{initial}</span>
+          <span className="dashboard-art-caption">LEARN · GROW · LEAD</span>
+        </div>
       </section>
 
-      <section id="profile" className="student-dash-card student-dash-profile">
-        <h2>My Student Profile</h2>
+      <section className="dashboard-overview" aria-label="Dashboard overview">
+        <article className="dashboard-overview-card overview-profile">
+          <span className="overview-icon" aria-hidden="true">◎</span>
+          <div>
+            <p>STUDENT PROFILE</p>
+            <strong>{profileReady ? "Profile ready" : "Setup pending"}</strong>
+            <small>{profileReady ? "Your student details are available" : "Waiting for your student record"}</small>
+          </div>
+          <a href="#profile" aria-label="Go to student profile">↗</a>
+        </article>
+        <article className="dashboard-overview-card overview-attendance">
+          <span className="overview-icon" aria-hidden="true">▦</span>
+          <div>
+            <p>ATTENDANCE</p>
+            <strong>{profileReady ? (attendanceLoadError ? "Unavailable" : `${attendance.length} records`) : "Not available yet"}</strong>
+            <small>{profileReady ? "Your recorded sessions" : "Appears after profile setup"}</small>
+          </div>
+          <a href="#attendance" aria-label="Go to attendance">↗</a>
+        </article>
+        <article className="dashboard-overview-card overview-learning">
+          <span className="overview-icon" aria-hidden="true">✧</span>
+          <div>
+            <p>LEARNING RECORD</p>
+            <strong>{profileReady ? "Ready to explore" : "Coming up next"}</strong>
+            <small>{profileReady ? "Points and learning progress" : "Unlocks when your profile is linked"}</small>
+          </div>
+          <a href={profileReady ? "#learning-record" : "#profile"} aria-label="Go to learning record">↗</a>
+        </article>
+      </section>
+
+      <section id="profile" className="student-dash-card student-dash-profile dashboard-panel">
+        <div className="dashboard-panel-heading">
+          <div>
+            <p className="student-dash-eyebrow">YOUR DETAILS</p>
+            <h2>My Student Profile</h2>
+          </div>
+          <span className={profileReady ? "dashboard-status status-ready" : "dashboard-status status-pending"}>
+            <i /> {profileReady ? "PROFILE ACTIVE" : "AWAITING SETUP"}
+          </span>
+        </div>
         {profileReady ? (
-          <div className="student-profile-details">
-            <p><strong>Full name:</strong> {student.full_name}</p>
-            <p><strong>Student ID:</strong> {student.id}</p>
-            <p><strong>Student number:</strong> {student.student_number || "Not assigned"}</p>
-            <p><strong>Course:</strong> {course ? `${course.course_name} (${course.course_code})` : "Not assigned"}</p>
-            <p><strong>Batch:</strong> {batch ? `${batch.batch_name} (${batch.batch_code})` : "Not assigned"}</p>
+          <div className="student-profile-details dashboard-profile-grid">
+            <p><span>Full name</span><strong>{student.full_name}</strong></p>
+            <p><span>Student ID</span><strong>{student.id}</strong></p>
+            <p><span>Student number</span><strong>{student.student_number || "Not assigned"}</strong></p>
+            <p><span>Course</span><strong>{course ? `${course.course_name} (${course.course_code})` : "Not assigned"}</strong></p>
+            <p><span>Batch</span><strong>{batch ? `${batch.batch_name} (${batch.batch_code})` : "Not assigned"}</strong></p>
+            <p><span>Email</span><strong>{student.email}</strong></p>
           </div>
         ) : (
-          <p>Your student profile has not been added yet. Please contact the programme administrator.</p>
+          <div className="dashboard-empty-state">
+            <span className="dashboard-empty-icon" aria-hidden="true">✧</span>
+            <div>
+              <h3>Your student profile is not linked yet</h3>
+              <p>Once the programme administrator adds your student record using this email address, your course, batch, attendance and learning details will appear here.</p>
+            </div>
+            <span className="dashboard-empty-step">01</span>
+          </div>
         )}
       </section>
 
-      <section id="attendance" className="student-dash-card" style={{ marginBottom: 24 }}>
-        <h2>My Attendance</h2>
+      <section id="attendance" className="student-dash-card dashboard-panel dashboard-attendance" style={{ marginBottom: 24 }}>
+        <div className="dashboard-panel-heading">
+          <div>
+            <p className="student-dash-eyebrow">SHOWING UP MATTERS</p>
+            <h2>My Attendance</h2>
+          </div>
+          <span className="dashboard-panel-mark" aria-hidden="true">▦</span>
+        </div>
         {attendanceLoadError ? (
           <p>Attendance could not be loaded. Please try again later.</p>
         ) : !profileReady ? (
-          <p>Your attendance will appear once your student profile is created.</p>
+          <div className="dashboard-inline-empty">
+            <span aria-hidden="true">◷</span>
+            <div><strong>Your attendance timeline is waiting</strong><p>Attendance records will appear here after your student profile is linked.</p></div>
+          </div>
         ) : (
           <>
             <div className="student-dash-grid">
