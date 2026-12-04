@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { TLink } from "../../components/Transition";
-import { DashboardSignOut } from "./DashboardSignOut";
 import { StudentLearningRecord } from "./StudentLearningRecord";
 import { StudentDashboardHeader } from "./StudentDashboardHeader";
 
