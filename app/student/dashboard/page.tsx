@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { TLink } from "../../components/Transition";
 import { DashboardSignOut } from "./DashboardSignOut";
@@ -11,6 +12,10 @@ export const metadata = {
 };
 
 export default async function StudentDashboardPage() {
+  // This page depends on the incoming request (Supabase auth cookies).
+  // Keep request-time work out of the Cache Components prerender.
+  await connection();
+
   const supabase = await createClient();
 
   const {
