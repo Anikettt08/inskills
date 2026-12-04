@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { TLink } from "../../components/Transition";
 import { DashboardSignOut } from "./DashboardSignOut";
 import { StudentLearningRecord } from "./StudentLearningRecord";
+import { StudentDashboardHeader } from "./StudentDashboardHeader";
 
 export const instant = false;
 
@@ -140,16 +141,7 @@ async function StudentDashboardContent() {
 
   return (
     <main className="student-dashboard">
-      <header className="student-dash-header">
-        <TLink href="/" className="student-dash-brand">
-          <span className="student-dash-mark">i</span>
-          <span>inSkills</span>
-        </TLink>
-        <div className="student-dash-actions">
-          <span className="student-dash-label">STUDENT PORTAL</span>
-          <DashboardSignOut />
-        </div>
-      </header>
+      <StudentDashboardHeader />
 
       <section className="student-dash-welcome">
         <div>
@@ -160,7 +152,7 @@ async function StudentDashboardContent() {
         <span className="student-dash-avatar">{initial}</span>
       </section>
 
-      <section className="student-dash-card student-dash-profile">
+      <section id="profile" className="student-dash-card student-dash-profile">
         <h2>My Student Profile</h2>
         {profileReady ? (
           <div className="student-profile-details">
@@ -175,7 +167,7 @@ async function StudentDashboardContent() {
         )}
       </section>
 
-      <section className="student-dash-card" style={{ marginBottom: 24 }}>
+      <section id="attendance" className="student-dash-card" style={{ marginBottom: 24 }}>
         <h2>My Attendance</h2>
         {attendanceLoadError ? (
           <p>Attendance could not be loaded. Please try again later.</p>
@@ -225,7 +217,11 @@ async function StudentDashboardContent() {
         )}
       </section>
 
-      {profileReady && <StudentLearningRecord studentId={student.id} />}
+      {profileReady && (
+        <div id="learning-record">
+          <StudentLearningRecord studentId={student.id} />
+        </div>
+      )}
 
 
 
