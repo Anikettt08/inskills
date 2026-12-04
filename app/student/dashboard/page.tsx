@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { TLink } from "../../components/Transition";
@@ -11,7 +12,25 @@ export const metadata = {
   title: "Student Dashboard | inSkills Leaderboard",
 };
 
-export default async function StudentDashboardPage() {
+
+export default function StudentDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="student-dashboard" aria-busy="true">
+          <section className="student-dash-card">
+            <p>Loading your student dashboard...</p>
+          </section>
+        </main>
+      }
+    >
+      <StudentDashboardContent />
+    </Suspense>
+  );
+}
+
+
+async function StudentDashboardContent() {
   // This page depends on the incoming request (Supabase auth cookies).
   // Keep request-time work out of the Cache Components prerender.
   await connection();
