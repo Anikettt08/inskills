@@ -3,46 +3,95 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 type Phase = "reveal" | "idle" | "cover";
+
 const Ctx = createContext<(href: string) => void>(() => {});
 
 export function Transition({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
-  const [phase, setPhase] = useState<Phase>("reveal"); // starts as the intro: curtain lifts on first load
-  const target = useRef<string | null>(null);
 
-  // new page is in place, so lift the curtain
-  useEffect(() => {
-    if (phase === "cover" && target.current === path) {
-      target.current = null;
-      setPhase("reveal");
+  const [phase, setPhase] = useState<Phase>("reveal");
+  const target = useRef<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimer = useCallback(() => {
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
     }
-  }, [path, phase]);
+  }, []);
 
   useEffect(() => {
     if (phase === "reveal") {
-      const t = setTimeout(() => setPhase("idle"), 1300);
-      return () => clearTimeout(t);
+      timer.current = setTimeout(() => {
+        setPhase("idle");
+        timer.current = null;
+      }, 1250);
     }
+
     if (phase === "cover") {
-      const t = setTimeout(() => setPhase("reveal"), 4000); // safety: never get stuck
-      return () => clearTimeout(t);
+      timer.current = setTimeout(() => {
+        target.current = null;
+        setPhase("reveal");
+        timer.current = null;
+      }, 4000);
     }
-  }, [phase]);
+
+    return clearTimer;
+  }, [phase, clearTimer]);
+
+  useEffect(() => {
+    if (phase === "cover" && target.current === path) {
+      target.current = null;
+      clearTimer();
+      setPhase("reveal");
+    }
+  }, [path, phase, clearTimer]);
+
+  useEffect(() => {
+    return clearTimer;
+  }, [clearTimer]);
 
   const go = useCallback(
     (href: string) => {
-      if (href === path || phase !== "idle") return;
+      if (phase !== "idle") return;
+
+      const destination = new URL(href, window.location.href);
+
+      if (destination.origin !== window.location.origin) {
+        window.location.assign(href);
+        return;
+      }
+
+      if (destination.pathname === path) {
+        if (destination.hash) {
+          window.location.assign(href);
+        }
+        return;
+      }
+
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         router.push(href);
         return;
       }
-      target.current = href;
+
+      target.current = destination.pathname;
       setPhase("cover");
-      setTimeout(() => router.push(href), 800);
+
+      timer.current = setTimeout(() => {
+        router.push(href);
+        timer.current = null;
+      }, 740);
     },
     [path, phase, router]
   );
@@ -50,27 +99,51 @@ export function Transition({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={go}>
       {children}
+
       <div className={`curtain ${phase}`} aria-hidden="true">
         {[0, 1, 2, 3, 4].map((i) => (
           <i key={i} style={{ ["--i" as string]: i }} />
         ))}
+
         <div className="mark">
-          <Image src="/inspiria-logo-light.png" alt="" width={676} height={586} loading="eager" />
+          <Image
+            src="/inspiria-logo-light.png"
+            alt=""
+            width={676}
+            height={586}
+            priority
+          />
         </div>
       </div>
     </Ctx.Provider>
   );
 }
 
-export function TLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
+type TLinkProps = {
+  href: string;
+  className?: string;
+  children: React.ReactNode;
+};
+
+export function TLink({ href, className, children }: TLinkProps) {
   const go = useContext(Ctx);
+
   return (
     <Link
       href={href}
       className={className}
-      onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-        e.preventDefault();
+      onClick={(event) => {
+        if (
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          event.button !== 0
+        ) {
+          return;
+        }
+
+        event.preventDefault();
         go(href);
       }}
     >
